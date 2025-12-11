@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Music Search - Draxz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-purple: #8A2BE2;
+            --accent-cyan: #00f3ff;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Rajdhani',sans-serif;
+            -webkit-tap-highlight-color:transparent;
+        }
+
+        body{
+            background:#000;
+            background:radial-gradient(circle at 50% 20%, #1a0b2e 0%, #000 60%);
+            animation:bgPulse 10s ease infinite;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            overflow:hidden;
+        }
+        @keyframes bgPulse{
+            0%{background-position:50% 0%;}
+            50%{background-position:50% 20%;}
+            100%{background-position:50% 0%;}
+        }
+
+        .app-container{
+            width:100%;
+            height:100dvh;
+            background:rgba(10,10,15,0.95);
+            display:flex;
+            flex-direction:column;
+            overflow:hidden;
+            color:white;
+        }
+
+        @media (min-width:768px){
+            .app-container{
+                width:400px;
+                height:85vh;
+                max-height:900px;
+                border-radius:30px;
+                border:1px solid rgba(255,255,255,0.15);
+                box-shadow:0 0 50px rgba(138,43,226,0.3);
+            }
+        }
+
+        header{
+            height:70px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:0 20px;
+            background:rgba(0,0,0,0.2);
+            backdrop-filter:blur(5px);
+            border-bottom:1px solid rgba(255,255,255,0.05);
+        }
+
+        .header-title{
+            font-family:'Orbitron';
+            font-size:1.3rem;
+            font-weight:800;
+            letter-spacing:1px;
+            background:linear-gradient(to right,#fff,#a29bfe);
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            text-shadow:0 0 10px rgba(138,43,226,0.3);
+        }
+
+        .main-content{
+            flex:1;
+            overflow-y:auto;
+            padding:20px 20px 150px;
+        }
+
+        /* search box */
+        .glass-card{
+            background:rgba(30,30,45,.6);
+            border-radius:16px;
+            padding:15px;
+            border:1px solid rgba(255,255,255,0.08);
+            margin-bottom:20px;
+            backdrop-filter:blur(10px);
+        }
+
+        .input-group{display:flex;gap:8px;}
+        .input-box{
+            flex:1;
+            padding:12px 15px;
+            border-radius:10px;
+            border:1px solid rgba(255,255,255,0.1);
+            background:rgba(0,0,0,0.4);
+            color:white;
+        }
+        .search-btn{
+            width:48px;
+            border:none;
+            background:var(--primary-purple);
+            color:white;
+            border-radius:10px;
+        }
+
+        /* results */
+        .song-list{display:flex;flex-direction:column;gap:12px;}
+        .song-item{
+            display:flex;align-items:center;
+            background:rgba(255,255,255,0.03);
+            padding:8px;border-radius:12px;
+            border:1px solid rgba(255,255,255,0.05);
+            cursor:pointer;
+        }
+        .song-item.active{
+            background:rgba(0,243,255,0.05);
+            border-color:var(--accent-cyan);
+        }
+        .song-img{
+            width:45px;height:45px;border-radius:8px;object-fit:cover;margin-right:12px;
+        }
+
+        /* mini player */
+        .mini-player{
+            position:absolute;
+            bottom:20px;left:50%;
+            transform:translateX(-50%) translateY(150px);
+            width:90%;
+            background:rgba(20,10,30,0.95);
+            border-radius:50px;
+            border:1px solid var(--primary-purple);
+            padding:8px 20px 8px 8px;
+            display:flex;align-items:center;
+            transition:.4s cubic-bezier(.17,.88,.32,1.27);
+            opacity:0;visibility:hidden;
+            box-shadow:0 5px 20px rgba(0,0,0,.6);
+        }
+        .mini-player.active{
+            transform:translateX(-50%) translateY(0);
+            opacity:1;visibility:visible;
+        }
+
+        .mp-img{
+            width:42px;height:42px;border-radius:50%;
+            object-fit:cover;
+            animation:spin 5s linear infinite;
+            animation-play-state:paused;
+            border:2px solid var(--accent-cyan);
+        }
+        .mp-img.playing{animation-play-state:running;}
+        @keyframes spin {100%{transform:rotate(360deg);} }
+
+        .mp-info{flex:1;padding:0 15px;}
+        .mp-title{font-size:.85rem;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+        .mp-artist{font-size:.7rem;color:var(--accent-cyan);}
+
+        .mp-controls{display:flex;gap:15px;}
+        .mp-btn-main{font-size:1.3rem;color:var(--accent-cyan);background:none;border:none;}
+
+        /* toast */
+        .toast{
+            position:absolute;bottom:120px;left:50%;
+            transform:translateX(-50%) translateY(20px);
+            background:rgba(10,10,15,.95);
+            padding:10px 20px;border-radius:50px;
+            border:1px solid var(--accent-cyan);
+            opacity:0;visibility:hidden;
+            transition:.3s;
+        }
+        .toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <header>
+        <div class="header-title">Music</div>
+    </header>
+
+    <div class="main-content">
+
+        <div class="glass-card">
+            <div class="input-group">
+                <input type="text" id="search-input" class="input-box" placeholder="Search song or artist...">
+                <button class="search-btn" onclick="searchMusic()"><i class="fa fa-search"></i></button>
+            </div>
+        </div>
+
+        <div id="loading" class="status-msg" style="display:none;text-align:center;color:#777;margin-top:20px;">
+            <i class="fa-solid fa-circle-notch" style="animation:spin 1s infinite linear;font-size:2rem;color:var(--primary-purple);"></i>
+            <p>Scanning frequencies...</p>
+        </div>
+
+        <div class="song-list" id="song-list">
+            <div style="text-align:center;color:#777;">Start by searching for a song...</div>
+        </div>
+
+    </div>
+
+    <!-- MINI PLAYER -->
+    <div class="mini-player" id="mini-player">
+        <img src="https://via.placeholder.com/50" id="mp-img" class="mp-img">
+        <div class="mp-info">
+            <div id="mp-title" class="mp-title">Select Song</div>
+            <div id="mp-artist" class="mp-artist">...</div>
+        </div>
+        <div class="mp-controls">
+            <button class="mp-btn-main" onclick="togglePlay()">
+                <i id="play-icon" class="fa fa-play"></i>
+            </button>
+            <a id="mp-dl" href="#" download><i class="fa fa-download" style="color:#888;"></i></a>
+        </div>
+        <audio id="audio-player"></audio>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fa fa-info-circle"></i> <span id="toast-msg"></span>
+    </div>
+
+</div>
+
+<script>
+    const toast = (msg)=>{
+        const t=document.getElementById("toast");
+        document.getElementById("toast-msg").innerText=msg;
+        t.classList.add("show");
+        setTimeout(()=>t.classList.remove("show"),2500);
+    };
+
+    const audio=document.getElementById("audio-player");
+    const mpImg=document.getElementById("mp-img");
+    const playIcon=document.getElementById("play-icon");
+
+    async function searchMusic(){
+        const q=document.getElementById('search-input').value.trim();
+        const list=document.getElementById("song-list");
+        const loading=document.getElementById("loading");
+
+        if(!q) return toast("Please enter a song!");
+
+        list.innerHTML="";
+        loading.style.display="block";
+
+        try{
+            const res=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=15`);
+            const data=await res.json();
+
+            loading.style.display="none";
+
+            if(data.resultCount===0){
+                list.innerHTML=`<div style="text-align:center;color:#777;">No results found.</div>`;
+                return;
+            }
+
+            data.results.forEach((song,i)=>{
+                const img=song.artworkUrl100.replace("100x100","300x300");
+
+                const card=document.createElement("div");
+                card.className="song-item";
+                card.innerHTML=`
+                    <img src="${img}" class="song-img">
+                    <div style="flex:1;overflow:hidden;">
+                        <div class="song-title">${song.trackName}</div>
+                        <div class="song-artist" style="color:#aaa;font-size:.75rem;">${song.artistName}</div>
+                    </div>
+                    <div style="color:var(--accent-cyan);"><i class="fa fa-play"></i></div>
+                `;
+
+                card.onclick=()=>{
+                    document.querySelectorAll(".song-item").forEach(x=>x.classList.remove("active"));
+                    card.classList.add("active");
+                    playSong(song.previewUrl,song.trackName,song.artistName,img);
+                };
+
+                list.appendChild(card);
+            });
+
+        }catch(e){
+            loading.style.display="none";
+            list.innerHTML=`<div style="text-align:center;color:red;">Connection Error.</div>`;
+        }
+    }
+
+    function playSong(url,title,artist,img){
+        if(!url) return toast("Audio preview not available.");
+
+        const p=document.getElementById("mini-player");
+
+        document.getElementById("mp-title").innerText=title;
+        document.getElementById("mp-artist").innerText=artist;
+        document.getElementById("mp-img").src=img;
+        document.getElementById("mp-dl").href=url;
+
+        audio.src=url;
+        audio.play();
+
+        p.classList.add("active");
+        playIcon.className="fa fa-pause";
+        mpImg.classList.add("playing");
+    }
+
+    function togglePlay(){
+        if(audio.paused){
+            audio.play();
+            playIcon.className="fa fa-pause";
+            mpImg.classList.add("playing");
+        }else{
+            audio.pause();
+            playIcon.className="fa fa-play";
+            mpImg.classList.remove("playing");
+        }
+    }
+
+    audio.onended=()=>{
+        playIcon.className="fa fa-play";
+        mpImg.classList.remove("playing");
+    };
+</script>
+
+</body>
+  </html>
